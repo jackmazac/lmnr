@@ -15,9 +15,17 @@ export type DebuggerSession = {
   createdAt: string;
   name: string | null;
   projectId: string;
-  params: Record<string, any>;
+  params: Array<{ name: string; [key: string]: unknown }>;
   status: DebuggerSessionStatus;
 };
+
+type DebuggerSessionRow = typeof rolloutSessions.$inferSelect;
+
+const withDebuggerSessionDefaults = (session: DebuggerSessionRow): DebuggerSession => ({
+  ...session,
+  params: [],
+  status: "FINISHED",
+});
 
 const GetDebuggerSessionSchema = z.object({
   projectId: z.guid(),
@@ -42,7 +50,7 @@ export const getDebuggerSessions = async (input: z.infer<typeof GetDebuggerSessi
     .limit(limit)
     .offset(offset);
 
-  return { items: result };
+  return { items: result.map(withDebuggerSessionDefaults) };
 };
 
 export async function getDebuggerSession(input: z.infer<typeof GetDebuggerSessionSchema>) {
@@ -52,7 +60,7 @@ export async function getDebuggerSession(input: z.infer<typeof GetDebuggerSessio
     where: and(eq(rolloutSessions.id, id), eq(rolloutSessions.projectId, projectId)),
   });
 
-  return result;
+  return result ? withDebuggerSessionDefaults(result) : undefined;
 }
 
 const GetLatestTraceBySessionIdSchema = z.object({

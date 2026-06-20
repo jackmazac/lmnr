@@ -113,15 +113,23 @@ export function createSpanAttributes(spanData: SpanData): Record<string, unknown
     spanData;
 
   const openAIMessages = messages.map(convertToOpenAIFormat);
+  const usage = result.totalUsage ?? result.usage ?? {};
+  const inputTokens = usage.inputTokens ?? usage.promptTokens ?? 0;
+  const outputTokens = usage.outputTokens ?? usage.completionTokens ?? 0;
+  const cachedInputTokens = usage.cachedInputTokens ?? usage.inputTokenDetails?.cacheReadTokens ?? 0;
+  const reasoningTokens = usage.reasoningTokens ?? usage.outputTokenDetails?.reasoningTokens ?? 0;
 
   const attributes: Record<string, unknown> = {
     "gen_ai.system": provider,
     "gen_ai.request.model": model.split(":")[1],
     "gen_ai.response.model": result.response?.modelId || model.split(":")[1],
-    "gen_ai.usage.input_tokens": result.usage.promptTokens,
-    "gen_ai.usage.output_tokens": result.usage.completionTokens,
-    "gen_ai.usage.prompt_tokens": result.usage.promptTokens, // Legacy support
-    "gen_ai.usage.completion_tokens": result.usage.completionTokens, // Legacy support
+    "gen_ai.usage.input_tokens": inputTokens,
+    "gen_ai.usage.output_tokens": outputTokens,
+    "gen_ai.usage.prompt_tokens": inputTokens,
+    "gen_ai.usage.completion_tokens": outputTokens,
+    "gen_ai.usage.cache_read_input_tokens": cachedInputTokens,
+    "gen_ai.usage.reasoning_tokens": reasoningTokens,
+    "llm.usage.total_tokens": inputTokens + outputTokens,
     "gen_ai.request.max_tokens": maxTokens,
     "gen_ai.request.temperature": temperature,
     "gen_ai.request.top_p": topP,

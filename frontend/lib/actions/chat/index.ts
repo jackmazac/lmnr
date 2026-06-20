@@ -169,26 +169,23 @@ export async function handleChatGeneration(
     parsedParams;
 
   const { result, startTime, endTime } = await generateChatResponse(parsedParams);
+  const fallbackUsage = {
+    inputTokens: 0,
+    outputTokens: 0,
+    reasoningTokens: 0,
+    cachedInputTokens: 0,
+    totalTokens: 0,
+  };
+  const resultUsage = result.usage ?? result.totalUsage ?? fallbackUsage;
+  const resultTotalUsage = result.totalUsage ?? result.usage ?? fallbackUsage;
 
   const safeResult: GenerateTextResult<ToolSet, Record<string, never>> = {
     ...result,
     text: result.text || "",
     reasoning: result.reasoning || [],
     toolCalls: result.toolCalls || [],
-    usage: result.usage || {
-      inputTokens: 0,
-      outputTokens: 0,
-      reasoningTokens: 0,
-      cachedInputTokens: 0,
-      totalTokens: 0,
-    },
-    totalUsage: result.totalUsage || {
-      inputTokens: 0,
-      outputTokens: 0,
-      reasoningTokens: 0,
-      cachedInputTokens: 0,
-      totalTokens: 0,
-    },
+    usage: resultUsage,
+    totalUsage: resultTotalUsage,
     content: result.content || [],
     files: result.files || [],
     sources: result.sources || [],

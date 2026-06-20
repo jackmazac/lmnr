@@ -33,6 +33,7 @@ const RunsContent = () => {
       const urlParams = new URLSearchParams();
       urlParams.set("pageNumber", "0");
       urlParams.set("pageSize", "50");
+      urlParams.set("traceType", "EVALUATION");
       urlParams.append(
         "filter",
         JSON.stringify({
